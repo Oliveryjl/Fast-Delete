@@ -1,0 +1,8 @@
+/fast-delete
+/fast-delete.exe
+/fast-delete-gui.exe
+/fast-delete-linux-amd64
+/fast-delete-windows-amd64.exe
+/testdata/
+*.log
+/.gocache/
