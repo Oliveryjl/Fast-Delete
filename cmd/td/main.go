@@ -9,13 +9,13 @@ import (
 )
 
 func main() {
-	root := flag.String("root", "testdata", "测试数据目录")
-	dirs := flag.Int("dirs", 100, "目录数")
-	files := flag.Int("files", 1000, "每个目录的文件数")
-	workers := flag.Int("j", 8, "创建并发数")
+	root := flag.String("root", "testdata", "Directory for generated test data")
+	dirs := flag.Int("dirs", 100, "Number of directories")
+	files := flag.Int("files", 1000, "Number of files per directory")
+	workers := flag.Int("j", 8, "Number of file creation workers")
 	flag.Parse()
 	if *dirs < 1 || *files < 0 || *workers < 1 {
-		fmt.Fprintln(os.Stderr, "参数必须为正数")
+		fmt.Fprintln(os.Stderr, "Directory and worker counts must be positive. Files per directory must be zero or greater.")
 		os.Exit(2)
 	}
 	if err := os.MkdirAll(*root, 0o755); err != nil {
