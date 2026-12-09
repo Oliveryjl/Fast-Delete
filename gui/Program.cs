@@ -41,13 +41,13 @@ namespace FastDeleteGui
             StartPosition = FormStartPosition.CenterScreen;
             MinimumSize = new Size(680, 430);
             ClientSize = new Size(760, 500);
-            Font = new Font("Microsoft YaHei UI", 9F);
+            Font = new Font("Segoe UI", 9F);
             AllowDrop = true;
 
             var hint = new Label
             {
                 AutoSize = true,
-                Text = "把文件或文件夹拖到这里，或使用下方按钮添加。删除不会经过回收站。",
+                Text = "Drag files or folders here, or add them below. Deleted items bypass the Recycle Bin.",
                 ForeColor = Color.FromArgb(90, 90, 90),
                 Location = new Point(14, 14)
             };
@@ -59,30 +59,30 @@ namespace FastDeleteGui
             targets.Location = new Point(14, 42);
             targets.Size = new Size(732, 300);
 
-            addFiles.Text = "添加文件…";
+            addFiles.Text = "Add files…";
             addFiles.Location = new Point(14, 354);
             addFiles.Size = new Size(92, 30);
             addFiles.Click += AddFilesClicked;
 
-            addFolder.Text = "添加文件夹…";
+            addFolder.Text = "Add folder…";
             addFolder.Location = new Point(112, 354);
             addFolder.Size = new Size(104, 30);
             addFolder.Click += AddFolderClicked;
 
-            removeSelected.Text = "移除选中";
+            removeSelected.Text = "Remove selected";
             removeSelected.Location = new Point(222, 354);
-            removeSelected.Size = new Size(92, 30);
+            removeSelected.Size = new Size(120, 30);
             removeSelected.Click += delegate { RemoveSelectedTargets(); };
 
-            clear.Text = "清空列表";
-            clear.Location = new Point(320, 354);
+            clear.Text = "Clear list";
+            clear.Location = new Point(348, 354);
             clear.Size = new Size(92, 30);
             clear.Click += delegate { targets.Items.Clear(); UpdateStatus(); };
 
             var workersLabel = new Label
             {
                 AutoSize = true,
-                Text = "删除并发：",
+                Text = "Workers",
                 Location = new Point(14, 406)
             };
             workers.Minimum = 1;
@@ -94,7 +94,7 @@ namespace FastDeleteGui
             var retriesLabel = new Label
             {
                 AutoSize = true,
-                Text = "失败重试：",
+                Text = "Retries",
                 Location = new Point(166, 406)
             };
             retries.Minimum = 0;
@@ -104,12 +104,12 @@ namespace FastDeleteGui
             retries.Size = new Size(54, 25);
 
             keepRoot.AutoSize = true;
-            keepRoot.Text = "保留顶层文件夹";
+            keepRoot.Text = "Keep top-level folders";
             keepRoot.Location = new Point(316, 404);
 
             force.AutoSize = true;
-            force.Text = "处理只读文件";
-            force.Location = new Point(446, 404);
+            force.Text = "Handle read-only items";
+            force.Location = new Point(476, 404);
 
             status.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             status.AutoEllipsis = true;
@@ -119,13 +119,13 @@ namespace FastDeleteGui
             status.TextAlign = ContentAlignment.MiddleLeft;
 
             delete.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            delete.Text = "永久删除";
+            delete.Text = "Delete permanently";
             delete.BackColor = Color.FromArgb(190, 45, 45);
             delete.ForeColor = Color.White;
             delete.FlatStyle = FlatStyle.Flat;
             delete.FlatAppearance.BorderSize = 0;
-            delete.Location = new Point(626, 448);
-            delete.Size = new Size(120, 38);
+            delete.Location = new Point(606, 448);
+            delete.Size = new Size(140, 38);
             delete.Click += DeleteClicked;
 
             Controls.AddRange(new Control[] {
@@ -179,7 +179,7 @@ namespace FastDeleteGui
             using (var dialog = new OpenFileDialog())
             {
                 dialog.Multiselect = true;
-                dialog.Title = "选择要永久删除的文件";
+                dialog.Title = "Choose files to delete permanently";
                 if (dialog.ShowDialog(this) == DialogResult.OK)
                     AddTargets(dialog.FileNames);
             }
@@ -189,7 +189,7 @@ namespace FastDeleteGui
         {
             using (var dialog = new FolderBrowserDialog())
             {
-                dialog.Description = "选择要永久删除的文件夹";
+                dialog.Description = "Choose a folder to delete permanently";
                 dialog.ShowNewFolderButton = false;
                 if (dialog.ShowDialog(this) == DialogResult.OK)
                     AddTargets(new[] { dialog.SelectedPath });
@@ -240,7 +240,7 @@ namespace FastDeleteGui
 
         private void UpdateStatus()
         {
-            if (!running) status.Text = "已选择 " + targets.Items.Count + " 个目标";
+            if (!running) status.Text = "Targets selected: " + targets.Items.Count;
         }
 
         private void DeleteClicked(object sender, EventArgs e)
@@ -248,14 +248,14 @@ namespace FastDeleteGui
             if (running) return;
             if (targets.Items.Count == 0)
             {
-                MessageBox.Show(this, "请先添加要删除的文件或文件夹。", "没有目标",
+                MessageBox.Show(this, "Add a file or folder to delete.", "No targets",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
-            string message = "将永久删除列表中的 " + targets.Items.Count +
-                " 个目标及其内容。\n\n此操作不经过回收站，无法撤销。是否继续？";
-            if (MessageBox.Show(this, message, "确认永久删除",
+            string message = "Permanently delete the selected items and their contents?\n\nTargets selected: " + targets.Items.Count +
+                "\n\nDeleted items bypass the Recycle Bin. This action cannot be undone.";
+            if (MessageBox.Show(this, message, "Confirm permanent deletion",
                 MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
                 MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
 
@@ -283,7 +283,7 @@ namespace FastDeleteGui
             {
                 string engine = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "fast-delete.exe");
                 if (!File.Exists(engine))
-                    throw new FileNotFoundException("找不到删除核心，请把 fast-delete.exe 与 fast-delete-gui.exe 放在同一文件夹。", engine);
+                    throw new FileNotFoundException("Place fast-delete.exe in the same folder as fast-delete-gui.exe.", engine);
 
                 var arguments = new List<string> { "-j", workerCount.ToString(), "-q" };
                 if (retryCount > 0) { arguments.Add("-retries"); arguments.Add(retryCount.ToString()); }
@@ -320,17 +320,17 @@ namespace FastDeleteGui
                 if (exitCode == 0)
                 {
                     targets.Items.Clear();
-                    status.Text = "删除完成";
-                    MessageBox.Show(this, "删除完成。", "Fast Delete",
+                    status.Text = "Deletion complete";
+                    MessageBox.Show(this, "Deletion complete.", "Fast Delete",
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 else
                 {
                     string details = string.IsNullOrWhiteSpace(error) ? output : error;
                     if (details.Length > 3000) details = details.Substring(0, 3000) + "\n…";
-                    status.Text = "删除未完全成功";
-                    MessageBox.Show(this, "部分目标删除失败：\n\n" + details.Trim(),
-                        "删除失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    status.Text = "Deletion incomplete";
+                    MessageBox.Show(this, "Some targets could not be deleted.\n\n" + details.Trim(),
+                        "Deletion failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             });
         }
@@ -348,7 +348,7 @@ namespace FastDeleteGui
             keepRoot.Enabled = !value;
             force.Enabled = !value;
             AllowDrop = !value;
-            status.Text = value ? "正在高速删除，请稍候…" : "已选择 " + targets.Items.Count + " 个目标";
+            status.Text = value ? "Deleting files…" : "Targets selected: " + targets.Items.Count;
         }
 
         private static string JoinArguments(IEnumerable<string> arguments)
