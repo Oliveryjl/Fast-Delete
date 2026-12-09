@@ -4,7 +4,7 @@
 
 Fast Delete is built for caches, build artifacts, and other directories full of small files. It queues files for deletion as it scans the directory tree. Once the file workers finish, it removes directories from the deepest level up. On Windows, you can drag files and folders into the app, adjust the worker count, and review your selection before confirming deletion.
 
-![Fast Delete for Windows with three example paths in the target list](screenshots/windows-gui.png)
+![Fast Delete for Windows with three example paths in the target list](screenshots/windows-gui-en.png)
 
 ## How it works
 
