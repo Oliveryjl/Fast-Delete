@@ -401,22 +401,22 @@ func run(args []string, stdout, stderr io.Writer) int {
 
 	flags := flag.NewFlagSet(commandName, flag.ContinueOnError)
 	flags.SetOutput(stderr)
-	flags.IntVar(&workers, "j", workers, "文件删除并发数")
-	flags.IntVar(&workers, "workers", workers, "文件删除并发数")
-	flags.IntVar(&scanWorkers, "s", 0, "目录扫描并发数（默认 min(j, 8)）")
-	flags.IntVar(&scanWorkers, "scan-workers", 0, "目录扫描并发数（默认 min(j, 8)）")
-	flags.BoolVar(&keepRoot, "k", false, "保留传入的顶层目录")
-	flags.BoolVar(&keepRoot, "keep-root", false, "保留传入的顶层目录")
-	flags.BoolVar(&dryRun, "n", false, "只扫描并统计，不删除")
-	flags.BoolVar(&dryRun, "dry-run", false, "只扫描并统计，不删除")
-	flags.BoolVar(&force, "f", false, "遇到只读文件时尝试清除只读属性")
-	flags.BoolVar(&force, "force", false, "遇到只读文件时尝试清除只读属性")
-	flags.IntVar(&retries, "retries", 0, "删除失败后的重试次数")
-	flags.BoolVar(&quiet, "q", false, "成功时不输出")
-	flags.BoolVar(&quiet, "quiet", false, "成功时不输出")
-	flags.BoolVar(&showVersion, "version", false, "显示版本")
+	flags.IntVar(&workers, "j", workers, "Number of file deletion workers")
+	flags.IntVar(&workers, "workers", workers, "Number of file deletion workers")
+	flags.IntVar(&scanWorkers, "s", 0, "Number of directory scanners (default min(j, 8))")
+	flags.IntVar(&scanWorkers, "scan-workers", 0, "Number of directory scanners (default min(j, 8))")
+	flags.BoolVar(&keepRoot, "k", false, "Keep the top-level target directories")
+	flags.BoolVar(&keepRoot, "keep-root", false, "Keep the top-level target directories")
+	flags.BoolVar(&dryRun, "n", false, "Preview file and directory counts without deleting anything")
+	flags.BoolVar(&dryRun, "dry-run", false, "Preview file and directory counts without deleting anything")
+	flags.BoolVar(&force, "f", false, "Try to make read-only targets removable")
+	flags.BoolVar(&force, "force", false, "Try to make read-only targets removable")
+	flags.IntVar(&retries, "retries", 0, "Number of retries after a failed deletion")
+	flags.BoolVar(&quiet, "q", false, "Suppress the summary on success")
+	flags.BoolVar(&quiet, "quiet", false, "Suppress the summary on success")
+	flags.BoolVar(&showVersion, "version", false, "Show the version")
 	flags.Usage = func() {
-		fmt.Fprintf(stderr, "用法: %s [选项] <文件或目录> [...]\n", flags.Name())
+		fmt.Fprintf(stderr, "Usage: %s [options] <file or directory> [...]\n", flags.Name())
 		flags.PrintDefaults()
 	}
 	if err := flags.Parse(args); err != nil {
@@ -431,7 +431,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return 2
 	}
 	if workers < 1 || scanWorkers < 0 || retries < 0 {
-		fmt.Fprintln(stderr, "并发数必须大于 0，重试次数不能为负数")
+		fmt.Fprintln(stderr, "Deletion workers must be positive. Scan workers and retries must be zero or greater.")
 		return 2
 	}
 	if scanWorkers == 0 {
@@ -448,20 +448,20 @@ func run(args []string, stdout, stderr io.Writer) int {
 	})
 	if result.Errors > 0 {
 		for _, err := range result.Samples {
-			fmt.Fprintln(stderr, "错误:", err)
+			fmt.Fprintln(stderr, "Error:", err)
 		}
 		if remaining := int(result.Errors) - len(result.Samples); remaining > 0 {
-			fmt.Fprintf(stderr, "另有 %d 个错误未显示\n", remaining)
+			fmt.Fprintf(stderr, "Additional errors omitted: %d\n", remaining)
 		}
 	}
 	if !quiet || result.Errors > 0 {
-		verb := "已删除"
+		verb := "Deleted"
 		if dryRun {
-			verb = "将删除"
+			verb = "Would delete"
 		}
-		fmt.Fprintf(stdout, "%s %d 个文件、%d 个目录，用时 %s", verb, result.Files, result.Dirs, time.Since(start).Round(time.Millisecond))
+		fmt.Fprintf(stdout, "%s (files: %d, directories: %d, elapsed: %s)", verb, result.Files, result.Dirs, time.Since(start).Round(time.Millisecond))
 		if result.Skipped > 0 {
-			fmt.Fprintf(stdout, "（跳过 %d 个重复/嵌套目标）", result.Skipped)
+			fmt.Fprintf(stdout, " (duplicate or nested targets skipped: %d)", result.Skipped)
 		}
 		fmt.Fprintln(stdout)
 	}
